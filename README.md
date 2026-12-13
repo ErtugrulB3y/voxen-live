@@ -1,11 +1,18 @@
 # VOXEN LIVE
 
-A Turkish-first gaming live-streaming community for web, mobile and desktop.
+VOXEN LIVE is a Turkish-first gaming community and creator dashboard built with Next.js and Supabase.
 
-## Implemented
-- Responsive discovery dashboard and category/search UI
-- Supabase email/password sign-up and sign-in screen
-- Initial database migration for profiles, follows, streams, chat, gifts, wallets and row-level security
+## Available in this repository
+
+- Supabase email/password authentication
+- User profiles with username, display name, avatar URL and bio
+- Profile editing for the signed-in user
+- Database-backed creator discovery
+- Follow / unfollow using Supabase Row Level Security
+- Live broadcast discovery that displays only rows marked live in the database
+- Creator Studio to save broadcast titles and categories
+- Responsive dark interface for desktop and mobile
+- Initial schema for profiles, follows, streams, chat, gifts, wallets and moderators
 
 ## Local development
 
@@ -19,18 +26,22 @@ Set these values in `.env.local`:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 ```
 
-Apply `supabase/migrations/0001_initial_schema.sql` in the Supabase SQL Editor. Configure email confirmation and the site's redirect URLs in Supabase Auth.
+Apply `supabase/migrations/0001_initial_schema.sql` in the Supabase SQL Editor. Configure the Supabase Auth Site URL and redirect allow-list for your deployment.
 
-## Streaming roadmap
-Live video and OBS ingest are not enabled yet. The next integration is a LiveKit/RTMP ingest service or managed streaming provider. Keep all signing/API secrets server-side only. The stream cards and viewer counts currently shown on the home page are sample data, not real broadcasts.
+## Important: live video is not deployed yet
 
-## Production checklist
-- Authenticated server routes and creator role checks for stream lifecycle
-- LiveKit token endpoint; never expose API secrets in browser code
-- Realtime chat moderation, rate limits and abuse reporting
-- Wallet/gift transactions through trusted server-side functions with ledger locking
-- Privacy policy, terms, KVKK notices, account deletion and safety workflows
-- Load testing for media egress, storage, CDN and monitoring
+The application deliberately does not fabricate viewer counts, online totals, sample streamers or live status. The home page reads registered profiles and actual database rows. Creator Studio can save an offline broadcast setup.
+
+Real OBS/mobile broadcasting still requires a configured media ingest and playback stack (for example, an RTMP ingest service plus HLS/WebRTC playback), server-side stream credentials/token issuance, storage/CDN, and operational monitoring. Until that infrastructure is provisioned and connected, a saved broadcast setup is **not** a live stream. Do not expose provider secrets or stream keys in browser code.
+
+## Before production
+
+- Deploy and configure a media ingest/playback provider and server-side token endpoints.
+- Add server-authorized stream lifecycle transitions; never allow clients to mark arbitrary streams live.
+- Implement realtime chat with moderation, rate limits, reporting and blocking.
+- Implement wallet/gift transactions through trusted server-side functions with idempotency and ledger locking.
+- Add account deletion, privacy policy, terms, KVKK notices and support workflows.
+- Add automated tests, error monitoring, backups and load tests.
