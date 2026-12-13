@@ -33,7 +33,8 @@ export default function HomePage(){
   setLoading(false);
  },[supabase]);
  useEffect(()=>{void load(true);if(!supabase)return;const channel=supabase.channel("voxen-live-home").on("postgres_changes",{event:"*",schema:"public",table:"streams"},()=>void load(false)).subscribe();return()=>{void supabase.removeChannel(channel);};},[load,supabase]);
- const visibleStreams=streams.filter(s=>(category==="Tümü"||s.category.toLowerCase().includes(category.toLowerCase()))&&((s.title+(s.streamer?.display_name??"")+(s.streamer?.username??"")+s.category).toLowerCase().includes(query.toLowerCase()))&&(active!=="Takip ettiklerim"||following.includes(s.streamer_id)));
+ const matchesCategory=(value:string)=>{const v=value.toLowerCase();if(category==="Tümü")return true;if(category==="FPS")return /valorant|counter|cs2|apex|overwatch|call of duty/.test(v);if(category==="Sohbet")return /just chatting|sohbet/.test(v);if(category==="Sandbox")return /minecraft|sandbox|roblox/.test(v);if(category==="MOBA")return /league|dota|moba/.test(v);if(category==="Battle Royale")return /pubg|fortnite|battle royale|apex/.test(v);return v.includes(category.toLowerCase());};
+ const visibleStreams=streams.filter(s=>matchesCategory(s.category)&&((s.title+(s.streamer?.display_name??"")+(s.streamer?.username??"")+s.category).toLowerCase().includes(query.toLowerCase()))&&(active!=="Takip ettiklerim"||following.includes(s.streamer_id)));
  const visibleCreators=creators.filter(c=>(c.display_name||c.username).toLowerCase().includes(query.toLowerCase()));
  async function toggleFollow(id:string){
   if(!supabase)return;if(!userId){window.location.href="/auth";return;}setBusyFollow(id);
