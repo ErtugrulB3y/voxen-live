@@ -29,6 +29,8 @@ export default function WatchPage() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [chatError, setChatError] = useState("");
+  const [viewerCount, setViewerCount] = useState(0);
+  const presenceKey = useRef("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const loadMessages = useCallback(async () => {
@@ -65,6 +67,22 @@ export default function WatchPage() {
       .subscribe();
     return () => { alive = false; void supabase.removeChannel(channel); };
   }, [supabase, params.id, loadMessages]);
+
+  useEffect(() => {
+    if (!supabase || !stream) return;
+    if (!presenceKey.current) presenceKey.current = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "viewer-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    const channel = supabase.channel("voxen-viewers-" + stream.id, { config: { presence: { key: presenceKey.current } } });
+    channel.on("presence", { event: "sync" }, () => {
+      const state = channel.presenceState();
+      setViewerCount(Object.values(state).reduce((total, entries) => total + entries.length, 0));
+    });
+    channel.subscribe(async status => {
+      if (status === "SUBSCRIBED") {
+        await channel.track({ user_id: userId, connected_at: new Date().toISOString() });
+      }
+    });
+    return () => { void supabase.removeChannel(channel); };
+  }, [supabase, stream?.id, userId]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.length]);
 
@@ -106,7 +124,7 @@ export default function WatchPage() {
           <div><div className="watch-category">{stream.category}</div><h1>{stream.title}</h1>
             <div className="watch-streamer"><span className="watch-avatar">{stream.streamer?.avatar_url ? <img src={stream.streamer.avatar_url} alt=""/> : streamerName[0]?.toUpperCase()}</span><span><b>{streamerName}</b><small>@{stream.streamer?.username || "yayinci"}</small></span></div>
           </div>
-          <span className={stream.status === "live" ? "watch-live-state" : "watch-offline-state"}>{stream.status === "live" ? "CANLI" : "ÇEVRİMDIŞI"}</span>
+          <div className="watch-title-status"><span className={stream.status === "live" ? "watch-live-state" : "watch-offline-state"}>{stream.status === "live" ? "CANLI" : "ÇEVRİMDIŞI"}</span><span className="watch-viewers"><UserRound size={13}/> {viewerCount} izleyici</span></div>
         </div>
         <div className="watch-safety"><ShieldCheck size={16}/> İzleyici sayıları ve yayın durumu veritabanından alınır; sahte aktiflik gösterilmez.</div>
       </section>
