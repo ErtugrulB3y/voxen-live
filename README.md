@@ -12,7 +12,7 @@ VOXEN LIVE is a Turkish-first gaming community and creator dashboard built with 
 - Live broadcast discovery that displays only rows marked live in the database
 - Creator Studio to save broadcast titles and categories
 - Responsive dark interface for desktop and mobile
-- Initial schema for profiles, follows, streams, chat, gifts, wallets and moderators
+- Realtime chat and connected-viewer presence on the watch page (requires the added migration)
 
 ## Local development
 
@@ -29,7 +29,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 ```
 
-Apply `supabase/migrations/0001_initial_schema.sql` in the Supabase SQL Editor. Configure the Supabase Auth Site URL and redirect allow-list for your deployment.
+The project database must already contain the `profiles`, `follows` and `streams` tables used by the app. Then apply `supabase/migrations/20261213000100_live_watch_chat.sql` in the Supabase SQL Editor to add the playback URL field and secure realtime chat table. Configure the Supabase Auth Site URL and redirect allow-list for your deployment.
 
 ## Important: live video is not deployed yet
 
@@ -41,7 +41,7 @@ Real OBS/mobile broadcasting still requires a configured media ingest and playba
 
 - Deploy and configure a media ingest/playback provider and server-side token endpoints.
 - Add server-authorized stream lifecycle transitions; never allow clients to mark arbitrary streams live.
-- Implement realtime chat with moderation, rate limits, reporting and blocking.
+- Add chat moderation, rate limits, reporting and blocking; the current chat supports authenticated posting and public reading only.
 - Implement wallet/gift transactions through trusted server-side functions with idempotency and ledger locking.
 - Add account deletion, privacy policy, terms, KVKK notices and support workflows.
 - Add automated tests, error monitoring, backups and load tests.
