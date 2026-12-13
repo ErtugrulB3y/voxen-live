@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, Bell, Compass, Gamepad2, Heart, Home, MessageCircle, MonitorPlay, Search, Settings, Sparkles, Trophy, Users, Video, Wallet, Zap, UserRound, Radio, LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-type Stream={id:string;title:string;category:string;started_at:string|null;streamer:{username:string;display_name:string|null;avatar_url:string|null}|null};
+type Stream={id:string;streamer_id:string;title:string;category:string;started_at:string|null;streamer:{username:string;display_name:string|null;avatar_url:string|null}|null};
 type Creator={id:string;username:string;display_name:string|null;avatar_url:string|null;bio:string|null};
 const categories=["Tümü","FPS","Sohbet","Sandbox","MOBA","Battle Royale"];
 export default function HomePage(){
@@ -24,7 +24,7 @@ export default function HomePage(){
   setLoading(true);
   const [{data:{user}},{data:liveData,error:liveError},{data:creatorData},{data:followData}] = await Promise.all([
    supabase.auth.getUser(),
-   supabase.from("streams").select("id,title,category,started_at,streamer:profiles!streams_streamer_id_fkey(username,display_name,avatar_url)").eq("status","live").order("started_at",{ascending:false}).limit(30),
+   supabase.from("streams").select("id,streamer_id,title,category,started_at,streamer:profiles!streams_streamer_id_fkey(username,display_name,avatar_url)").eq("status","live").order("started_at",{ascending:false}).limit(30),
    supabase.from("profiles").select("id,username,display_name,avatar_url,bio").order("created_at",{ascending:false}).limit(12),
    supabase.from("follows").select("followed_id")
   ]);
@@ -41,7 +41,7 @@ export default function HomePage(){
   setLoading(false);
  },[supabase]);
  useEffect(()=>{void load();},[load]);
- const visibleStreams=streams.filter(s=>(category==="Tümü"||s.category.toLowerCase()===category.toLowerCase())&&((s.title+(s.streamer?.display_name??"")+(s.streamer?.username??"")+s.category).toLowerCase().includes(query.toLowerCase()))&&(active!=="Takip Ettiklerim"||following.includes((s as any).streamer_id)));
+ const visibleStreams=streams.filter(s=>(category==="Tümü"||s.category.toLowerCase()===category.toLowerCase())&&((s.title+(s.streamer?.display_name??"")+(s.streamer?.username??"")+s.category).toLowerCase().includes(query.toLowerCase()))&&(active!=="Takip Ettiklerim"||following.includes(s.streamer_id)));
  const visibleCreators=creators.filter(c=>(c.display_name||c.username).toLowerCase().includes(query.toLowerCase()));
  async function toggleFollow(id:string){
   if(!supabase)return;
