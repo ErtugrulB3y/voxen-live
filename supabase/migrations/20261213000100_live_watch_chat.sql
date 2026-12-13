@@ -14,6 +14,9 @@ create index if not exists chat_messages_stream_created_idx
 
 alter table public.chat_messages enable row level security;
 
+grant select on public.chat_messages to anon, authenticated;
+grant insert, delete on public.chat_messages to authenticated;
+
 drop policy if exists "Live chat is publicly readable" on public.chat_messages;
 create policy "Live chat is publicly readable"
   on public.chat_messages for select using (true);
